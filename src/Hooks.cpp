@@ -748,6 +748,11 @@ LRESULT Hooks::WndProcHook::thunk(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lP
             case WM_KILLFOCUS:
                 ImGui_ImplWin32_WndProcHandler(hWnd, uMsg, wParam, lParam);
                 return CallWindowProcA(func, hWnd, uMsg, wParam, lParam);
+            // Let the game validate the update region. Swallowing WM_PAINT
+            // here can keep the message loop busy indefinitely after an
+            // Alt-Tab back to the game with the menu open under Proton.
+            case WM_PAINT:
+                return CallWindowProcA(func, hWnd, uMsg, wParam, lParam);
             default:
                 break;
         }
